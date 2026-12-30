@@ -1,48 +1,58 @@
-import streamlit as st
-import joblib
 
-# Load trained model
 import streamlit as st
 import joblib
 import zipfile
 import os
+import io
 
-# Get current directory
+# Project directory
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
-# ZIP file location
+# ZIP model path
 zip_path = os.path.join(BASE_DIR, "loginwatch_iam_model.zip")
 
-# Extraction folder
-extract_path = os.path.join(BASE_DIR, "extracted_model")
+# Load model directly from ZIP
+@st.cache_resource
+def load_model():
+    with zipfile.ZipFile(zip_path, "r") as z:
+        files = [
+            f for f in z.namelist()
+            if not f.endswith("/")
+        ]
 
-# Extract ZIP
-with zipfile.ZipFile(zip_path, 'r') as zip_ref:
-    zip_ref.extractall(extract_path)
+        st.write("Files found inside ZIP:", files)
 
-# Load model
-model_path = os.path.join(extract_path, "model.pkl")
+        model_files = [
+            f for f in files
+            if f.lower().endswith((".pkl", ".joblib", ".sav"))
+        ]
 
-model = joblib.load(model_path)
+        if len(model_files) == 0:
+            raise FileNotFoundError(
+                "No model file found inside ZIP. "
+                f"Files available: {files}"
+            )
+
+        if len(model_files) > 1:
+            raise ValueError(
+                f"Multiple model files found: {model_files}. "
+                "Please identify the correct model."
+            )
+
+        model_data = z.read(model_files[0])
+        return joblib.load(io.BytesIO(model_data))
+
 
 st.title("Login Activity Prediction")
 
-st.success("Model loaded successfully!")
+try:
+    model = load_model()
+    st.success("Model loaded successfully!")
 
-# Website title
-st.title("Machine Learning Prediction System")
+except Exception as e:
+    st.error(f"Model loading failed: {e}")
+    st.stop()
 
 st.write("Enter the required details below.")
 
-# Example input
-# Replace these with your actual model features
-# feature1 = st.number_input("Feature 1")
-# feature2 = st.number_input("Feature 2")
-
-# Prediction button
-if st.button("Predict"):
-
-    # Replace with your actual input format
-    # prediction = model.predict([[feature1, feature2]])
-
-    st.success("Prediction will appear here!")
+st.info("Model is ready. Prediction input fields will be configured next.")
