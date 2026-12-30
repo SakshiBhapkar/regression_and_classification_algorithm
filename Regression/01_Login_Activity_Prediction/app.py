@@ -2,7 +2,32 @@ import streamlit as st
 import joblib
 
 # Load trained model
-model = joblib.load("loginwatch_iam_model.zip")
+import streamlit as st
+import joblib
+import zipfile
+import os
+
+# Get current directory
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+# ZIP file location
+zip_path = os.path.join(BASE_DIR, "loginwatch_iam_model.zip")
+
+# Extraction folder
+extract_path = os.path.join(BASE_DIR, "extracted_model")
+
+# Extract ZIP
+with zipfile.ZipFile(zip_path, 'r') as zip_ref:
+    zip_ref.extractall(extract_path)
+
+# Load model
+model_path = os.path.join(extract_path, "model.pkl")
+
+model = joblib.load(model_path)
+
+st.title("Login Activity Prediction")
+
+st.success("Model loaded successfully!")
 
 # Website title
 st.title("Machine Learning Prediction System")
