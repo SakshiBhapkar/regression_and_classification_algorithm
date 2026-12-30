@@ -2,7 +2,7 @@ import streamlit as st
 import joblib
 
 # Load trained model
-model = joblib.load("model.pkl")
+model = joblib.load("loginwatch_iam_model.zip")
 
 # Website title
 st.title("Machine Learning Prediction System")
